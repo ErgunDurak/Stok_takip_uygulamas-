@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Ambar Yönetim Sistemi</title>
+    
+    <!-- CSS Dependencies -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/asp_uygulama1.styles.css" asp-append-version="true" />
+</head>
+<body>
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a class="sidebar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <i class="fa-solid fa-warehouse text-primary me-2"></i>AMBAR PRO
+            </a>
+            @if (User.Identity.IsAuthenticated)
+            {
+                <div class="px-4 py-2 mb-3">
+                    <div class="small fw-bold text-muted text-uppercase" style="font-size: 0.65rem; letter-spacing: 1px;">Hoş Geldin</div>
+                    <div class="d-flex align-items-center mt-1">
+                        <div class="bg-primary text-white rounded-circle text-center me-2" style="width:30px; height:30px; line-height:30px; font-size:0.8rem;">
+                            @User.Identity.Name.Substring(0, 1).ToUpper()
+                        </div>
+                        <div>
+                            <div class="fw-bold small text-dark">@User.Identity.Name</div>
+                            <span class="badge @(User.IsInRole("Admin") ? "bg-danger" : "bg-success") px-2 py-1" style="font-size: 0.6rem;">
+                                @(User.IsInRole("Admin") ? "YÖNETİCİ" : "PERSONEL")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul class="nav">
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Home" asp-action="Index">
+                        <i class="fa-solid fa-chart-line"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Bolum" asp-action="Index">
+                        <i class="fa-solid fa-layer-group"></i> Bölümler
+                    </a>
+                </li>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Malzeme" asp-action="Index">
+                            <i class="fa-solid fa-boxes-stacked"></i> Malzemeler
+                        </a>
+                    </li>
+                }
+                @if (User.IsInRole("Admin"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Stok" asp-action="StokEkle">
+                            <i class="fa-solid fa-warehouse text-warning"></i> Merkez Ambar (Stok Girişi)
+                        </a>
+                    </li>
+                }
+                @if (User.IsInRole("Admin"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Talep" asp-action="TalepleriYonet">
+                            <i class="fa-solid fa-clipboard-list"></i> Talepleri Yönet
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-info" asp-controller="MalzemeOneri" asp-action="Index">
+                            <i class="fa-solid fa-lightbulb"></i> Malzeme Önerileri
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+
+        <div class="sidebar-logout">
+            <a class="nav-link" asp-controller="Login" asp-action="Logout" onclick="confirmLogout(event)">
+                <i class="fa-solid fa-right-from-bracket"></i> Çıkış Yap
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <main role="main">
+            @RenderBody()
+        </main>
+        
+        <footer class="mt-auto py-4 text-center border-top mt-5 text-muted small">
+            <div class="container-fluid d-flex justify-content-between align-items-center opacity-75">
+                <span>&copy; 2026 <strong>Ambar Pro</strong>. Tüm hakları saklıdır.</span>
+                <div>
+                     <span class="badge bg-light text-dark border"><i class="fa-solid fa-code-branch me-1"></i> v3.0.1</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function confirmLogout(event) {
+            event.preventDefault(); // Varsayılan link tıklamasını durdur
+            Swal.fire({
+                title: 'Oturumu Kapat?',
+                text: "Sistemden çıkış yapmak üzeresiniz. Emin misiniz?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e74a3b',
+                cancelButtonColor: '#858796',
+                confirmButtonText: 'Evet, Çıkış Yap',
+                cancelButtonText: 'Vazgeç',
+                background: '#fff'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "/Login/LogOut";
+                }
+            });
+        }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

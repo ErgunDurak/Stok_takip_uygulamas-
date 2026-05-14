@@ -1,0 +1,168 @@
+@model List<EntityLayer.Concreate.Talep>
+@{
+    ViewData["Title"] = "Talepleri Yönet";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">Ambar Talep Yönetimi</h1>
+            <p class="text-muted small">Bölümlerden gelen tüm malzeme talepleri burada listelenir. İşlemleri buradan onaylayıp takip edebilirsiniz.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge bg-light text-dark border p-2"><i class="fas fa-clock text-warning me-1"></i> Bekleyen: @Model.Count(x => x.Durum == "Beklemede" || (x.Durum != null && x.Durum.Contains("Kısmen")))</span>
+            <span class="badge bg-light text-dark border p-2"><i class="fas fa-box text-primary me-1"></i> Hazırlanan: @Model.Count(x => x.Durum == "Hazırlanıyor")</span>
+        </div>
+    </div>
+
+    <!-- Management Card -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 bg-white border-bottom d-flex align-items-center justify-content-between">
+            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-tasks me-2"></i>Aktif Talep Listesi</h6>
+        </div>
+        <div class="card-body">
+            
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i> @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Bölüm</th>
+                            <th>Malzeme</th>
+                            <th class="text-center">Bekleyen Miktar</th>
+                            <th class="text-center">Sevk Edilen</th>
+                            <th class="text-center">Tarih</th>
+                            <th class="text-center">Durum</th>
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var merkezStoklar = ViewBag.MerkezStoklar as Dictionary<int, int> ?? new Dictionary<int, int>();
+                        }
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="fw-bold text-dark">@(item.Bolum?.BolumAdi ?? "Bilinmiyor")</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-semibold">@(item.Malzeme?.MalzemeAdi ?? "Bilinmiyor")</span>
+                                        <small class="text-muted">Açıklama: @(string.IsNullOrEmpty(item.Aciklama) ? "-" : item.Aciklama)</small>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-primary border rounded-pill px-3 fw-bold fw-bold" style="font-size: 0.95rem;">
+                                        @item.TalepMiktari
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-success border rounded-pill px-3 fw-bold" style="font-size: 0.95rem;">
+                                        @item.KarsilananMiktar
+                                    </span>
+                                </td>
+                                <td class="text-center small text-muted">@item.TalepTarihi.ToShortDateString()</td>
+                                <td class="text-center">
+                                    @if (item.Durum == "Beklemede")
+                                    {
+                                        <span class="badge bg-warning text-dark rounded-pill px-3 py-2"><i class="fas fa-clock me-1"></i> Beklemede</span>
+                                    }
+                                    else if (item.Durum?.Contains("Kısmen") == true)
+                                    {
+                                        <span class="badge bg-info text-dark rounded-pill px-3 py-2"><i class="fas fa-box me-1"></i> @item.Durum</span>
+                                    }
+                                    else if (item.Durum == "Teslim Edildi")
+                                    {
+                                        <span class="badge bg-success rounded-pill px-3 py-2"><i class="fas fa-check-circle me-1"></i> Teslim Edildi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary rounded-pill px-3 py-2">@item.Durum</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group shadow-sm rounded bg-white">
+                                        @if (item.Durum != "Teslim Edildi" && item.Durum != "İptal Edildi")
+                                        {
+                                            <form id="form-@(item.TalepId)" asp-action="TalepOnayla" method="post" class="d-none">
+                                                <input type="hidden" name="id" value="@item.TalepId" />
+                                                <input type="hidden" name="gonderilenMiktar" id="miktar-@(item.TalepId)" />
+                                            </form>
+                                            
+                                            <button type="button" class="btn btn-success btn-sm px-3" 
+                                                    onclick="onaylaWithPrompt(@item.TalepId, @item.TalepMiktari, @(merkezStoklar.ContainsKey(item.MalzemeId) ? merkezStoklar[item.MalzemeId] : 0))">
+                                                <i class="fas fa-truck me-1"></i> Gönder
+                                            </button>
+                                            
+                                            <a href="/Talep/DurumGuncelle?id=@item.TalepId&yeniDurum=İptal Edildi" class="btn btn-outline-danger btn-sm px-3 border-0" onclick="return confirm('Bu talebi iptal etmek istediğinize emin misiniz?')">
+                                                <i class="fas fa-times"></i> İptal
+                                            </a>
+                                        }
+                                        else if (item.Durum == "Teslim Edildi")
+                                        {
+                                            <span class="text-success small fw-bold px-3 py-1"><i class="fas fa-check-circle me-1"></i> Tamamlandı</span>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function onaylaWithPrompt(talepId, bekleyenMiktar, depoMevcut) {
+        console.log("Onayla tıklandı. ID:", talepId, "Bekleyen:", bekleyenMiktar, "Depo:", depoMevcut);
+        
+        var promptMsg = "Mevcut Depo: " + depoMevcut + " Adet\nKaç adet sevk edilecek? (Bekleyen: " + bekleyenMiktar + ")";
+        var miktarStr = prompt(promptMsg, bekleyenMiktar);
+        
+        if (miktarStr !== null && miktarStr.trim() !== "") {
+            var miktar = parseInt(miktarStr);
+            if (!isNaN(miktar) && miktar > 0) {
+                // STOK KONTROLU (Depoda o kadar var mı?)
+                if (miktar > depoMevcut) {
+                    alert("HATA: Depoda sadece " + depoMevcut + " adet ürün bulunmaktadır! " + miktar + " adet sevk edemezsiniz.");
+                    return;
+                }
+                
+                // Formu bul ve gönder
+                var form = document.getElementById('form-' + talepId);
+                var input = document.getElementById('miktar-' + talepId);
+                
+                if (form && input) {
+                    input.value = miktar;
+                    console.log("Form gönderiliyor. Miktar:", miktar);
+                    form.submit();
+                } else {
+                    console.error("Form veya input bulunamadı! ID:", talepId);
+                    alert("Bir sistem hatası oluştu. Form öğeleri bulunamadı.");
+                }
+            } else {
+                alert("Lütfen geçerli ve pozitif bir sayı giriniz!");
+            }
+        }
+    }
+</script>
+}

@@ -1,0 +1,64 @@
+@model List<EntityLayer.Concreate.Bolum>
+@{
+    ViewData["Title"] = "Bölüm Yönetimi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">Bölüm Listesi</h1>
+            <p class="text-muted small">Ambar sisteminde tanımlı tüm birimleri buradan yönetebilirsiniz.</p>
+        </div>
+        @if (User.IsInRole("Admin"))
+        {
+            <a href="/Bolum/BolumEkle" class="btn btn-primary shadow-sm text-white">
+                <i class="fas fa-plus fa-sm text-white-50 me-2"></i> Yeni Bölüm Ekle
+            </a>
+        }
+    </div>
+
+    <!-- Content Card -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            <h6 class="m-0 font-weight-bold text-primary">Sistemdeki Aktif Bölümler</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px">#</th>
+                            <th>Bölüm Adı</th>
+                            <th>Açıklama</th>
+                            <th class="text-center" style="width: 150px">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold">@item.BolumId</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-soft bg-primary-light text-primary me-3 text-center" style="width:35px; height:35px; border-radius: 8px; line-height:35px; background: rgba(78, 115, 223, 0.1);">
+                                            <i class="fas fa-folder-open"></i>
+                                        </div>
+                                        <span class="fw-semibold text-dark">@item.BolumAdi</span>
+                                    </div>
+                                </td>
+                                <td class="text-muted">@item.BolumAciklama</td>
+                                <td class="text-center">
+                                    <a href="/Stok/Index/@item.BolumId" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                        <i class="fas fa-boxes-stacked me-1"></i> Stoklar
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

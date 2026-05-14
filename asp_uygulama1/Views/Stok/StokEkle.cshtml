@@ -1,0 +1,96 @@
+@model EntityLayer.Concreate.Stok
+@{
+    ViewData["Title"] = "Stok Miktarı Güncelle/Ekle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">Stok Giriş Paneli</h1>
+            <p class="text-muted small">Mevcut ürünlerin stok sayılarını buradan artırarak envanteri güncelleyebilirsiniz.</p>
+        </div>
+        <a href="/Stok/Index" class="btn btn-outline-secondary shadow-sm rounded-pill px-4">
+            <i class="fas fa-boxes-stacked fa-sm me-2"></i> Stok Listesi
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <!-- Form Card -->
+            <div class="card shadow-sm border-0 mb-4 rounded-4 overflow-hidden">
+                <div class="card-header py-3 bg-white border-bottom text-center">
+                    <h6 class="m-0 font-weight-bold text-dark opacity-75">Hızlı Stok Artırma</h6>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form asp-action="StokEkle" method="post">
+                        
+                        <!-- Unit Selection (Now Fixed to Merkez Ambar) -->
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-uppercase text-muted ls-1">İlgili Birim</label>
+                            <div class="form-control form-control-lg border-0 bg-light rounded-3 shadow-none text-dark d-flex align-items-center justify-content-between">
+                                <span class="fw-bold"><i class="fas fa-warehouse me-2 text-primary"></i>Merkez Ambar</span>
+                                <span class="badge bg-primary rounded-pill">Admin</span>
+                            </div>
+                            <input type="hidden" name="BolumId" value="@ViewBag.MerkezAmbarId" />
+                        </div>
+
+                        <!-- Material Selection -->
+                        <div class="mb-4 text-start">
+                            <label class="form-label small fw-bold text-uppercase text-muted ls-1">Ürün / Malzeme</label>
+                            @Html.DropDownListFor(x => x.MalzemeId, (List<SelectListItem>)ViewBag.m, "Malzeme Seçiniz...", new { @class = "form-select form-select-lg border-0 bg-light rounded-3 shadow-none text-dark", required = "required" })
+                        </div>
+
+                        <!-- Elegant Quantity Input -->
+                        <div class="mb-5 mt-4">
+                             <label class="form-label small fw-bold text-uppercase text-muted ls-1 d-block text-center mb-3">Eklenecek Miktar</label>
+                             <div class="d-flex justify-content-center">
+                                <div class="input-group" style="width: 220px; border: 2px solid #eaecf4; border-radius: 50px; padding: 5px; background: #fff;">
+                                    <input type="number" id="qtyInput" name="Miktar" class="form-control border-0 text-center fw-bold fs-4 bg-transparent shadow-none" value="1" min="1" required />
+                                    <button type="button" class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 45px; height: 45px; transition: transform 0.2s;" onclick="changeQty(1)" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                             </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-dark btn-lg py-3 rounded-pill fw-bold shadow-sm" style="background: #222; letter-spacing: 0.5px;">
+                                <i class="fas fa-check-circle me-2"></i> STOĞU GÜNCELLE
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function changeQty(amount) {
+    const qtyInput = document.getElementById('qtyInput');
+    let currentVal = parseInt(qtyInput.value) || 0;
+    qtyInput.value = currentVal + amount;
+}
+</script>
+
+<style>
+/* Modern typography and spacing */
+.ls-1 { letter-spacing: 1px; }
+.card { transition: all 0.3s ease; }
+.form-select:focus { background-color: #f1f3f9; }
+
+/* Hide spin buttons */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+/* Subtle focus indicator */
+#qtyInput:focus { background: transparent; }
+</style>

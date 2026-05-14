@@ -1,0 +1,140 @@
+@model IEnumerable<EntityLayer.Concreate.MalzemeOneri>
+
+@{
+    ViewData["Title"] = "Önerilen Malzemeler";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 bg-white d-flex justify-content-between align-items-center">
+            <h5 class="m-0 font-weight-bold text-primary"><i class="fas fa-lightbulb me-2"></i>Personel Malzeme Önerileri</h5>
+            <span class="badge bg-info p-2 px-3">@Model.Count(x => x.Durum == "Beklemede") Bekleyen Öneri</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle border-0" id="dataTable" width="100%" cellspacing="0">
+                    <thead class="bg-light text-primary small fw-bold text-uppercase">
+                        <tr>
+                            <th>Öneri Tarihi</th>
+                            <th>Öneren Bölüm</th>
+                            <th>Malzeme Adı</th>
+                            <th>Açıklama / Neden</th>
+                            <th class="text-center">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="small text-muted">@item.OlusturulmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    <span class="badge bg-light text-dark border p-2">@item.OnerenBolum?.BolumAdi</span>
+                                </td>
+                                <td><strong class="text-dark">@item.MalzemeAdi</strong></td>
+                                <td>
+                                    <div class="text-muted small" style="max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="@item.Aciklama">
+                                        @item.Aciklama
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge @(item.Durum == "Onaylandı" ? "bg-success" : item.Durum == "Reddedildi" ? "bg-danger" : "bg-warning text-dark")">
+                                        @item.Durum
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @if(item.Durum == "Beklemede")
+                                    {
+                                        <div class="btn-group shadow-sm">
+                                            <button type="button" onclick="approveSuggestion(@item.OneriId, '@item.MalzemeAdi')" class="btn btn-success btn-sm px-3" title="Onayla">
+                                                <i class="fas fa-check me-1"></i>
+                                            </button>
+                                            <button type="button" onclick="rejectSuggestion(@item.OneriId, '@item.MalzemeAdi')" class="btn btn-danger btn-sm px-3" title="Reddet">
+                                                <i class="fas fa-times me-1"></i>
+                                            </button>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="small text-muted fst-italic">İşlem Yapıldı</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="fas fa-info-circle fa-2x mb-2 d-block opacity-25"></i>
+                                    Henüz sistemde kayıtlı bir malzeme önerisi bulunmamaktadır.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function submitDurum(id, durum, mesaj){
+            var form = document.createElement("form");
+            form.method = "POST";
+            form.action = "/MalzemeOneri/OneriDurumGuncelle";
+            
+            var i1 = document.createElement("input"); i1.name="id"; i1.value=id; form.appendChild(i1);
+            var i2 = document.createElement("input"); i2.name="yeniDurum"; i2.value=durum; form.appendChild(i2);
+            var i3 = document.createElement("input"); i3.name="yoneticiCevabi"; i3.value=mesaj; form.appendChild(i3);
+            
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        function approveSuggestion(id, malzemeAdi) {
+            Swal.fire({
+                title: 'Onaylıyor musunuz?',
+                text: `"${malzemeAdi}" isimli öneriyi onaylayacaksınız. (Opsiyonel) bir mesaj bırakabilirsiniz:`,
+                input: 'text',
+                inputPlaceholder: 'Örn: Satın alma birimine iletildi.',
+                icon: 'success',
+                showCancelButton: true,
+                confirmButtonColor: '#1cc88a',
+                cancelButtonColor: '#858796',
+                confirmButtonText: 'Onayla',
+                cancelButtonText: 'Vazgeç'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    var msj = result.value || "Onaylandı.";
+                    submitDurum(id, 'Onaylandı', msj);
+                }
+            });
+        }
+
+        function rejectSuggestion(id, malzemeAdi) {
+            Swal.fire({
+                title: 'Neden Reddediyorsunuz?',
+                text: `"${malzemeAdi}" önerisini reddetmek için personele gidecek bir sebep yazın:`,
+                input: 'textarea',
+                inputPlaceholder: 'Örn: Şu an bütçe yok...',
+                icon: 'warning',
+                inputValidator: (value) => {
+                    if (!value || value.trim() === '') {
+                        return 'Lütfen bir ret sebebi giriniz!'
+                    }
+                },
+                showCancelButton: true,
+                confirmButtonColor: '#e74a3b',
+                cancelButtonColor: '#858796',
+                confirmButtonText: 'Reddet',
+                cancelButtonText: 'Vazgeç'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    submitDurum(id, 'Reddedildi', result.value);
+                }
+            });
+        }
+    </script>
+}

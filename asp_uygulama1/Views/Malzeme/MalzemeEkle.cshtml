@@ -1,0 +1,153 @@
+@model EntityLayer.Concreate.Malzeme
+@{
+    ViewData["Title"] = "Malzeme Birim Tanımlama";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">Malzeme ve Birim Atama</h1>
+            <p class="text-muted small">Malzemeyi tanımlayın ve o malzemenin hangi idari birimin sorumluluğunda olacağını belirleyin.</p>
+        </div>
+        <a href="/Malzeme/Index" class="btn btn-outline-secondary shadow-sm rounded-pill">
+            <i class="fas fa-arrow-left fa-sm me-2"></i> Yönetime Dön
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <!-- Form Card -->
+            <div class="card shadow border-0 mb-4">
+                <div class="card-header py-3 bg-white border-bottom">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-file-medical me-2"></i>Kayıt ve Dağıtım Formu</h6>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Form ID ve Method'u garantiye alalım -->
+                    <form action="/Malzeme/MalzemeEkle" method="post" id="malzemeForm">
+                        
+                        <!-- Anti-Forgery Token (Güvenlik ve Form Geçerliliği İçin) -->
+                        @Html.AntiForgeryToken()
+
+                        <!-- Material Name -->
+                        <div class="mb-4">
+                            <label for="malzeme_adi" class="form-label fw-bold text-dark fs-5"><i class="fas fa-tag text-primary me-2"></i>Malzeme/Ürün Adı</label>
+                            <input type="text" id="malzeme_adi" name="MalzemeAdi" class="form-control form-control-lg bg-light border-0 shadow-sm" value="@Context.Request.Query["onerilenAd"]" placeholder="Örn: Kablosuz Mouse, Yazıcı Toneri" required />
+                        </div>
+
+                        <!-- Unit of measure (Hidden but defined) -->
+                        <input type="hidden" name="Birim" value="Adet" />
+                        <input type="hidden" name="Aciklama" value=" " />
+
+                        <!-- Drawer Style Department Selection -->
+                        <div class="mb-4 pt-2">
+                             <label class="form-label fw-bold text-dark fs-5"><i class="fas fa-network-wired text-primary me-2"></i>Birim Sorumluluğu Atama</label>
+                             
+                             <div class="accordion border-0" id="accordionBolum">
+                                <div class="accordion-item border shadow-sm rounded-4 overflow-hidden">
+                                    <h2 class="accordion-header" id="headingOne">
+                                        <button class="accordion-button collapsed bg-white fw-bold py-3 px-4" type="button" data-bs-toggle="collapse" data-bs-target="#collapseBolum" aria-expanded="false" aria-controls="collapseBolum">
+                                            <i class="fas fa-square-check text-success me-2 fs-5"></i> Bölüm Listesini Aç / Seçim Yap
+                                        </button>
+                                    </h2>
+                                    <div id="collapseBolum" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionBolum">
+                                        <div class="accordion-body bg-light p-4">
+                                            <!-- Select All Checkbox -->
+                                            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                                                <div class="form-check form-switch p-0 d-flex align-items-center">
+                                                    <input class="form-check-input ms-0 me-3" type="checkbox" id="selectAllBolum" style="width:2.5rem; height:1.2rem; cursor:pointer;">
+                                                    <label class="form-check-label fw-bold text-primary cursor-pointer mb-0" for="selectAllBolum" style="font-size: 0.9rem;">Tüm Birimleri Seç</label>
+                                                </div>
+                                                <span class="badge bg-secondary rounded-pill small" id="selectedCount">0 Seçili</span>
+                                            </div>
+
+                                            <div class="row row-cols-1 row-cols-md-2 g-3">
+                                                @foreach (var item in (List<SelectListItem>)ViewBag.Bolumler)
+                                                {
+                                                    <div class="col">
+                                                        <div class="form-check p-2 h-100 rounded-3 bg-white border d-flex align-items-center selection-row">
+                                                            <input class="form-check-input ms-1 me-3 bolum-checkbox" type="checkbox" name="BolumIds" value="@item.Value" id="bolum_@item.Value" style="width:1.2rem; height:1.2rem;">
+                                                            <label class="form-check-label fw-bold text-secondary mb-0 cursor-pointer small" for="bolum_@item.Value">@item.Text</label>
+                                                        </div>
+                                                    </div>
+                                                }
+                                                @if (((List<SelectListItem>)ViewBag.Bolumler).Count == 0)
+                                                {
+                                                    <div class="col-12 text-center py-3">
+                                                        <span class="text-muted small">Tanımlı bölüm bulunamadı. Lütfen önce Bölüm ekleyin.</span>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                             </div>
+                            <div class="form-text text-muted mt-2 small">Malzemenin zimmetleneceği tüm bölümleri yukarıdaki listeden işaretleyebilirsiniz.</div>
+                        </div>
+
+                        <!-- Success Alert -->
+                        <div class="alert alert-info border-0 rounded-4 d-flex align-items-center mb-4 mt-5 p-3" style="background: rgba(78, 115, 223, 0.05); border-left: 4px solid #4e73df !important;">
+                            <i class="fas fa-info-circle fa-2x text-primary me-3"></i>
+                            <div>
+                                <small class="text-dark d-block fw-bold mb-1">Dağıtım Bilgisi:</small>
+                                <small class="text-muted small">Bu malzeme; seçtiğiniz tüm birimlerin "Ambar Stoklarında" otomatik olarak görünür hale gelecektir.</small>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <button type="reset" class="btn btn-light px-4 py-2 me-md-2 rounded-pill">Vazgeç</button>
+                            <button type="submit" class="btn btn-primary px-5 py-3 shadow-lg rounded-pill fw-bold text-white fs-6">
+                                <i class="fas fa-check-double me-2"></i> Kaydı Tamamla ve Birimlere Ata
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Tümünü Seç Fonksiyonu
+    document.getElementById('selectAllBolum').addEventListener('change', function() {
+        var checkboxes = document.querySelectorAll('.bolum-checkbox');
+        for (var checkbox of checkboxes) {
+            checkbox.checked = this.checked;
+        }
+        updateCount();
+    });
+
+    // Bireysel seçimlerde sayacı güncelle
+    document.querySelectorAll('.bolum-checkbox').forEach(cb => {
+        cb.addEventListener('change', updateCount);
+    });
+
+    function updateCount() {
+        var checkedCount = document.querySelectorAll('.bolum-checkbox:checked').length;
+        document.getElementById('selectedCount').innerText = checkedCount + " Seçili";
+        
+        // Eğer her şey seçiliyse ana anahtarı da aç
+        var total = document.querySelectorAll('.bolum-checkbox').length;
+        document.getElementById('selectAllBolum').checked = (checkedCount === total && total > 0);
+    }
+</script>
+
+<style>
+.selection-row:hover {
+    background-color: #f8f9fc !important;
+    border-color: #4e73df !important;
+}
+.accordion-button:not(.collapsed) {
+    color: #4e73df;
+    background-color: #f8f9fc;
+}
+.accordion-button::after {
+    background-size: 0.8rem;
+}
+.cursor-pointer {
+    cursor: pointer;
+}
+</style>
+}

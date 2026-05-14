@@ -1,0 +1,96 @@
+@model EntityLayer.Concreate.MalzemeOneri
+
+@{
+    ViewData["Title"] = "Yeni Malzeme Öner";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-primary text-white py-3">
+                    <h3 class="card-title mb-0"><i class="fas fa-lightbulb me-2"></i>Yeni Malzeme Önerisi</h3>
+                    <p class="mb-0 small opacity-75">Ambarda bulamadığınız bir ürünü buradan talep edebilirsiniz.</p>
+                </div>
+                <div class="card-body p-4">
+                    @if (ViewBag.ErrorMessage != null)
+                    {
+                        <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+                    }
+
+                    <form asp-action="OneriOlustur" method="post" id="suggestionForm">
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold">Malzeme Adı</label>
+                                <input type="text" asp-for="MalzemeAdi" class="form-control form-control-lg border-2" placeholder="Örn: Kablosuz Mouse, A4 Kağıt..." required />
+                                <span asp-validation-for="MalzemeAdi" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Sorumlu Olduğunuz Bölüm</label>
+                            @Html.DropDownListFor(x => x.OnerenBolumId, (SelectList)ViewBag.Bolumler, "Lütfen Bölümünüzü Seçin", new { @class = "form-select form-select-lg border-2", @required = "required" })
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Açıklama / Neden Gerekli?</label>
+                            <textarea asp-for="Aciklama" class="form-control border-2" rows="4" placeholder="Ürünün teknik özellikleri veya kullanım amacı hakkında kısa bir bilgi verebilirsiniz..."></textarea>
+                            <span asp-validation-for="Aciklama" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary px-4">
+                                <i class="fas fa-arrow-left me-2"></i>Geri Dön
+                            </a>
+                            <button type="button" onclick="confirmSubmission()" class="btn btn-primary btn-lg px-5 shadow-sm">
+                                <i class="fas fa-paper-plane me-2"></i>Öneriyi Gönder
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function confirmSubmission() {
+            const form = document.getElementById('suggestionForm');
+            const malzemeAdi = document.querySelector('input[name="MalzemeAdi"]').value.trim();
+            const bolum = document.querySelector('select[name="OnerenBolumId"]').value;
+
+            if (!malzemeAdi || !bolum) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Eksik Alanlar!',
+                    text: 'Lütfen malzeme ismini ve bölümünüzü seçiniz.',
+                    confirmButtonText: 'Tamam',
+                    confirmButtonColor: '#4e73df'
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: 'Öneriyi Gönderelim mi?',
+                text: "Bu malzeme önerisi incelenmek üzere ambar yönetimine iletilecek.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#4e73df',
+                cancelButtonColor: '#858796',
+                confirmButtonText: 'Evet, Gönder!',
+                cancelButtonText: 'Vazgeç',
+                confirmButtonClass: 'rounded-pill',
+                cancelButtonClass: 'rounded-pill'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        }
+    </script>
+}

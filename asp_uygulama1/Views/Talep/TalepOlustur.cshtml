@@ -1,0 +1,109 @@
+@model EntityLayer.Concreate.Talep
+@{
+    ViewData["Title"] = "Talep Oluştur";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <!-- Header Section -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">Malzeme Talep Formu</h1>
+            <p class="text-muted small">Eksik olan malzemeleriniz için ambar sorumlusuna bir talep oluşturabilirsiniz.</p>
+        </div>
+        <a href="/Bolum/Index" class="btn btn-outline-secondary shadow-sm">
+            <i class="fas fa-arrow-left fa-sm me-2"></i> Vazgeç
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <!-- Form Card -->
+            <div class="card shadow border-0 overflow-hidden mb-4">
+                <div class="card-header py-3 bg-white border-bottom">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-file-signature me-2"></i>Yeni Talep Kaydı</h6>
+                </div>
+                <div class="card-body p-4">
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger shadow-sm border-0 d-flex align-items-center mb-4">
+                            <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                            <div>
+                                <small class="text-dark d-block fw-bold">Hata:</small>
+                                <small>@TempData["ErrorMessage"]</small>
+                            </div>
+                        </div>
+                    }
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success shadow-sm border-0 d-flex align-items-center mb-4">
+                            <i class="fas fa-check-circle fa-2x me-3"></i>
+                            <div>
+                                <small class="text-dark d-block fw-bold">Başarılı:</small>
+                                <small>@TempData["SuccessMessage"]</small>
+                            </div>
+                        </div>
+                    }
+
+                    <form asp-action="TalepOlustur" method="post">
+                        <!-- Hidden Inputs (Always pass Department) -->
+                        <input type="hidden" name="BolumId" value="@ViewBag.bId" />
+
+                        @if (ViewBag.mId == 0)
+                        {
+                            <!-- General Request Case: Choose Material from Dropdown -->
+                            <div class="row mb-4">
+                                <div class="col-md-12">
+                                    <label class="form-label fw-bold text-dark"><i class="fas fa-boxes-stacked text-primary me-2"></i>Talep Edilecek Malzeme</label>
+                                    @Html.DropDownList("MalzemeId", (List<SelectListItem>)ViewBag.Malzemeler, "--- Malzeme Seçiniz ---", new { @class = "form-select form-select-lg", required = "required" })
+                                    <div class="form-text text-muted small mt-1">Ana merkez stoklarında bekleyen malzemeleri seçebilirsiniz.</div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <!-- Specific Request Case (Already known material) -->
+                            <input type="hidden" name="MalzemeId" value="@ViewBag.mId" />
+                        }
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold text-dark"><i class="fas fa-calculator text-primary me-2"></i>İstenilen Miktar</label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text bg-light"><i class="fas fa-plus-minus text-muted"></i></span>
+                                    <input type="number" name="TalepMiktari" class="form-control fw-bold" placeholder="Miktar giriniz..." required min="1" />
+                                </div>
+                                <div class="form-text text-muted small mt-1">İstediğiniz malzeme miktarını sayısal olarak belirtin.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold text-dark"><i class="fas fa-comment-dots text-primary me-2"></i>Talep Nedeni / Açıklama</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light align-items-start pt-2"><i class="fas fa-quote-left text-muted"></i></span>
+                                    <textarea name="Aciklama" class="form-control" rows="4" placeholder="Talebinize dair kısa bir açıklama ekleyebilirsiniz..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning border-0 rounded-3 d-flex align-items-center mb-4" style="background: rgba(246, 194, 62, 0.1);">
+                            <i class="fas fa-paper-plane fa-2x text-warning me-3"></i>
+                            <div>
+                                <small class="text-dark d-block fw-bold">İşlem Hakkında:</small>
+                                <small class="text-muted">Gönderdiğiniz talep ambar sorumlusu tarafından incelenecek ve onaylandığında stoklarınıza eklenecektir.</small>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="/Bolum/Index" class="btn btn-light px-4 py-2 me-md-2">Vazgeç</a>
+                            <button type="submit" class="btn btn-warning px-5 py-2 fw-bold text-dark shadow-sm rounded-pill">
+                                <i class="fas fa-paper-plane me-2"></i>Talebi Gönder
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
